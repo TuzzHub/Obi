@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Obi Script Hub ✦</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #1a0e1f 0%, #2d1b33 40%, #1f1428 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 40%, rgba(255, 150, 200, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 60%, rgba(180, 130, 255, 0.08) 0%, transparent 50%);
+            animation: floatBg 20s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes floatBg {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            100% {
+                transform: translate(2%, 3%) rotate(3deg);
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 820px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page {
+            display: none;
+            animation: fadeSlide 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .music-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 150, 200, 0.15);
+            border: 1.5px solid rgba(255, 200, 230, 0.3);
+            color: rgba(255, 200, 230, 0.7);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .music-toggle:hover {
+            background: rgba(255, 150, 200, 0.25);
+            color: rgba(255, 200, 230, 1);
+            transform: scale(1.1);
+        }
+
+        .music-toggle.playing {
+            background: rgba(255, 100, 150, 0.25);
+            color: #ff9fbf;
+            box-shadow: 0 0 20px rgba(255, 150, 200, 0.3);
+        }
+
+        .main-card {
+            background: rgba(30, 18, 38, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 56px;
+            padding: 60px 50px 50px;
+            border: 1px solid rgba(255, 200, 230, 0.12);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 180, 220, 0.06) inset,
+                0 0 60px rgba(200, 130, 255, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 150, 220, 0.12), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .main-card::after {
+            content: '';
+            position: absolute;
+            bottom: -60px;
+            left: -60px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(180, 130, 255, 0.10), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 82px;
+            font-weight: 700;
+            font-style: italic;
+            background: linear-gradient(135deg, #f8d0e8 0%, #e8b0e0 30%, #c8a0f0 60%, #b090f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 80px rgba(200, 130, 255, 0.15);
+            margin-bottom: 2px;
+            line-height: 1;
+            letter-spacing: -1px;
+            position: relative;
+        }
+
+        .logo::after {
+            content: '✦';
+            font-size: 28px;
+            font-style: normal;
+            background: none;
+            -webkit-text-fill-color: initial;
+            color: rgba(255, 200, 230, 0.3);
+            margin-left: 8px;
+            display: inline-block;
+            animation: sparkle 3s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: scale(0.9) rotate(0deg);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.2) rotate(20deg);
+            }
+        }
+
+        .sub-logo {
+            font-size: 15px;
+            font-weight: 400;
+            color: rgba(230, 200, 240, 0.35);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sub-logo span {
+            color: rgba(200, 160, 255, 0.4);
+        }
+
+        .menu-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 380px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 18px 28px;
+            border-radius: 24px;
+            background: rgba(255, 230, 245, 0.04);
+            border: 1px solid rgba(255, 200, 230, 0.08);
+            color: #f0e0f5;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 150, 200, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+            pointer-events: none;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 230, 245, 0.08);
+            border-color: rgba(255, 150, 200, 0.15);
+            color: #ffffff;
+            box-shadow: 0 8px 40px rgba(255, 150, 200, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .menu-btn:hover::before {
+            width: 200px;
+            height: 200px;
+        }
+
+        .back-btn {
+            background: rgba(255, 230, 245, 0.04);
+            border: 1px solid rgba(255, 200, 230, 0.08);
+            color: #f0e0f5;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 150, 200, 0.1);
+            border-color: rgba(255, 150, 200, 0.2);
+            color: #ffffff;
+        }
+
+        .sub-page-card {
+            background: rgba(30, 18, 38, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 56px;
+            padding: 50px;
+            border: 1px solid rgba(255, 200, 230, 0.12);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 180, 220, 0.06) inset,
+                0 0 60px rgba(200, 130, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sub-page-card::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 150, 220, 0.12), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .sub-page-card::after {
+            content: '';
+            position: absolute;
+            bottom: -60px;
+            left: -60px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(180, 130, 255, 0.10), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .sub-header {
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .sub-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f0e0f5;
+            margin-top: 16px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .sub-title span {
+            background: linear-gradient(135deg, #f8d0e8 0%, #e8b0e0 30%, #c8a0f0 60%, #b090f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .info-box {
+            background: rgba(255, 230, 245, 0.03);
+            border: 1px solid rgba(255, 200, 230, 0.08);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .info-box:hover {
+            background: rgba(255, 230, 245, 0.06);
+            border-color: rgba(255, 150, 200, 0.15);
+        }
+
+        .info-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f0e0f5;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .status-badge.support {
+            background: rgba(160, 216, 176, 0.2);
+            color: #a0d8b0;
+        }
+
+        .status-badge.stop {
+            background: rgba(216, 160, 176, 0.2);
+            color: #d8a0b0;
+        }
+
+        .info-content {
+            color: rgba(240, 224, 245, 0.7);
+            line-height: 1.8;
+            font-size: 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .creator-name {
+            color: #f8d0e8;
+            font-weight: 600;
+        }
+
+        .info-divider {
+            height: 1px;
+            background: rgba(255, 200, 230, 0.1);
+            margin: 16px 0;
+        }
+
+        .script-list {
+            position: relative;
+            z-index: 2;
+        }
+
+        .script-item {
+            background: rgba(255, 230, 245, 0.03);
+            border: 1px solid rgba(255, 200, 230, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .script-item:hover {
+            background: rgba(255, 230, 245, 0.06);
+            border-color: rgba(255, 150, 200, 0.15);
+            box-shadow: 0 8px 30px rgba(255, 150, 200, 0.1);
+        }
+
+        .script-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f8d0e8;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: rgba(200, 130, 255, 0.2);
+            color: #e0b0ff;
+            font-weight: 600;
+        }
+
+        .script-code-wrap {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .script-code {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 200, 230, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            color: rgba(240, 224, 245, 0.8);
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            word-break: break-all;
+            overflow-y: auto;
+            max-height: 80px;
+        }
+
+        .copy-btn {
+            background: rgba(255, 150, 200, 0.15);
+            border: 1px solid rgba(255, 200, 230, 0.2);
+            color: #f8d0e8;
+            padding: 10px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 150, 200, 0.25);
+            border-color: rgba(255, 150, 200, 0.4);
+            color: #ffffff;
+        }
+
+        .copy-btn.copied {
+            background: rgba(160, 216, 176, 0.25);
+            border-color: rgba(160, 216, 176, 0.4);
+            color: #a0d8b0;
+        }
+
+        @media (max-width: 600px) {
+            .main-card {
+                padding: 40px 24px;
+                border-radius: 40px;
+            }
+
+            .logo {
+                font-size: 48px;
+            }
+
+            .sub-page-card {
+                padding: 30px 20px;
+                border-radius: 40px;
+            }
+
+            .sub-title {
+                font-size: 24px;
+            }
+
+            .menu-btn {
+                padding: 16px 20px;
+                font-size: 16px;
+            }
+
+            .script-code-wrap {
+                flex-direction: column;
+            }
+
+            .copy-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .music-toggle {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+                top: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <audio id="bgMusic" loop>
+        <source src="https://www.image2url.com/r2/default/videos/1785318325503-67bb78e7-3bed-4ab3-b356-a69d9250ffa2.mp4" type="audio/mpeg">
+    </audio>
+
+    <button class="music-toggle" id="musicToggle" title="Bật/Tắt nhạc">
+        <i class="fas fa-volume-mute"></i>
+    </button>
+
+    <div class="container">
+        <div class="page active" id="pageMain">
+            <div class="main-card">
+                <div class="logo">Obi</div>
+                <div class="sub-logo">Script <span>hub</span></div>
+
+                <div class="menu-grid">
+                    <button class="menu-btn" data-page="pageScripts">
+                        <i class="fas fa-code"></i> Script
+                    </button>
+                    <button class="menu-btn" data-page="pageCreator">
+                        <i class="fas fa-user-astronaut"></i> Creator
+                    </button>
+                    <button class="menu-btn" data-page="pageSupport">
+                        <i class="fas fa-circle-question"></i> Support
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="pageScripts">
+            <div class="sub-page-card">
+                <div class="sub-header">
+                    <button class="back-btn" data-back="pageMain">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </button>
+                    <div class="sub-title">💻 <span>Script</span></div>
+                </div>
+
+                <div class="script-list">
+                    <div class="script-item">
+                        <div class="script-name">
+                            Script Obi
+                            <span class="badge">game</span>
+                        </div>
+                        <div class="script-code-wrap">
+                            <div class="script-code" id="code-1">loadstring(game:HttpGet("https://raw.githubusercontent.com/Obix100/Obi/refs/heads/main/Obi.txt"))()</div>
+                            <button class="copy-btn" data-target="code-1"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="script-item">
+                        <div class="script-name">
+                            Script BearAlpha
+                            <span class="badge">game</span>
+                        </div>
+                        <div class="script-code-wrap">
+                            <div class="script-code" id="code-2">loadstring(game:HttpGet("https://vss.pandauth.com/kv/a135424ef6239954"))()</div>
+                            <button class="copy-btn" data-target="code-2"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="script-item">
+                        <div class="script-name">
+                            Script Break In 2
+                            <span class="badge">game</span>
+                        </div>
+                        <div class="script-code-wrap">
+                            <div class="script-code" id="code-3">loadstring(game:HttpGet("https://vss.pandauth.com/kv/4ee2752811339c65"))()</div>
+                            <button class="copy-btn" data-target="code-3"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="script-item">
+                        <div class="script-name">
+                            Script Murder mystery 2
+                            <span class="badge">game</span>
+                        </div>
+                        <div class="script-code-wrap">
+                            <div class="script-code" id="code-4">loadstring(game:HttpGet("https://vss.pandauth.com/kv/54dc5ba7d7da20d9"))()</div>
+                            <button class="copy-btn" data-target="code-4"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="script-item">
+                        <div class="script-name">
+                            Script Tower Of Hell
+                            <span class="badge">game</span>
+                        </div>
+                        <div class="script-code-wrap">
+                            <div class="script-code" id="code-5">loadstring(game:HttpGet("https://vss.pandauth.com/kv/1132df6bff034cfb"))()</div>
+                            <button class="copy-btn" data-target="code-5"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="script-item">
+                        <div class="script-name">
+                            Script OneTap
+                            <span class="badge">game</span>
+                        </div>
+                        <div class="script-code-wrap">
+                            <div class="script-code" id="code-6">loadstring(game:HttpGet("https://vss.pandauth.com/kv/54dc5ba7d7da20d9"))()</div>
+                            <button class="copy-btn" data-target="code-6"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="pageCreator">
+            <div class="sub-page-card">
+                <div class="sub-header">
+                    <button class="back-btn" data-back="pageMain">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </button>
+                    <div class="sub-title">💗 <span>Creator</span></div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">
+                        <i class="fas fa-user-astronaut"></i> Danh sách Creator
+                    </div>
+                    <div class="info-content">
+                        <span class="creator-name">Tuzz</span> &nbsp;—&nbsp; OneTap, Murder mystery 2, Tower Of Hell, BearAlpha, Blox Fruit
+                    </div>
+                    <div class="info-divider"></div>
+                    <div class="info-content">
+                        <span class="creator-name">Obi</span> &nbsp;—&nbsp; Break In 2, Arena Zombie
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="pageSupport">
+            <div class="sub-page-card">
+                <div class="sub-header">
+                    <button class="back-btn" data-back="pageMain">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </button>
+                    <div class="sub-title">🎮 <span>Support Game</span></div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">
+                        <i class="fas fa-check-circle" style="color:#a0d8b0;"></i> Support
+                        <span class="status-badge support">Active</span>
+                    </div>
+                    <div class="info-content">
+                        Tower Of Hell, Arena Zombie, Blox Fruit, OneTap, Murder mystery 2, BearAlpha, Break In 2
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">
+                        <i class="fas fa-pause-circle" style="color:#d8a0b0;"></i> Stop Supporting
+                        <span class="status-badge stop">Inactive</span>
+                    </div>
+                    <div class="info-content">
+                        escape tsunami for brainrot, silent assassin
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        let isMusicPlaying = false;
+
+        function tryPlayMusic() {
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise
+                    .then(() => {
+                        isMusicPlaying = true;
+                        updateMusicButton();
+                    })
+                    .catch((error) => {
+                        console.log('Không thể phát nhạc:', error);
+                    });
+            }
+        }
+
+        musicToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+            } else {
+                tryPlayMusic();
+            }
+            updateMusicButton();
+        });
+
+        document.addEventListener('click', () => {
+            if (!isMusicPlaying) {
+                tryPlayMusic();
+            }
+        });
+
+        function updateMusicButton() {
+            if (isMusicPlaying) {
+                musicToggle.classList.add('playing');
+                musicToggle.innerHTML = '<i class="fas fa-volume-up"></i>';
+                musicToggle.title = 'Tắt nhạc';
+            } else {
+                musicToggle.classList.remove('playing');
+                musicToggle.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                musicToggle.title = 'Bật nhạc';
+            }
+        }
+
+        (function() {
+            const pages = {
+                main: document.getElementById('pageMain'),
+                scripts: document.getElementById('pageScripts'),
+                creator: document.getElementById('pageCreator'),
+                support: document.getElementById('pageSupport')
+            };
+
+            function showPage(pageId) {
+                Object.keys(pages).forEach(key => {
+                    pages[key].classList.remove('active');
+                });
+                pages[pageId].classList.add('active');
+            }
+
+            document.querySelectorAll('[data-page]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const pageId = this.getAttribute('data-page').replace('page', '').toLowerCase();
+                    showPage(pageId);
+                });
+            });
+
+            document.querySelectorAll('[data-back]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const backId = this.getAttribute('data-back').replace('page', '').toLowerCase();
+                    showPage(backId);
+                });
+            });
+
+            document.querySelectorAll('.copy-btn').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const targetId = this.getAttribute('data-target');
+                    const codeEl = document.getElementById(targetId);
+                    if (!codeEl) return;
+
+                    const text = codeEl.textContent.trim();
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(function() {
+                            setCopiedState(btn);
+                        }).catch(function() {
+                            fallbackCopy(text, btn);
+                        });
+                    } else {
+                        fallbackCopy(text, btn);
+                    }
+                });
+            });
+
+            function fallbackCopy(text, btn) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                textarea.style.top = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    setCopiedState(btn);
+                } catch (err) {
+                    alert('Không thể sao chép. Vui lòng sao chép thủ công.');
+                }
+                document.body.removeChild(textarea);
+            }
+
+            function setCopiedState(btn) {
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Đã copy';
+                btn.classList.add('copied');
+
+                setTimeout(function() {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }
+        })();
+    </script>
+
+</body>
+</html>
